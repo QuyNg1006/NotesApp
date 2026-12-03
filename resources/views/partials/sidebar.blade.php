@@ -23,9 +23,9 @@
             <span>Favorites</span>
         </a>
 
-        <a href="#" class="sidebar-link">
+        <a href="{{ route('advanced.workspace') }}" class="sidebar-link">
             <span class="sidebar-link-icon">♧</span>
-            <span>Shared with me</span>
+            <span>Advanced & shared notes</span>
         </a>
 
         <a href="#" class="sidebar-link">

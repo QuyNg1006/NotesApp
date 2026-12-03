@@ -11,6 +11,25 @@ use Illuminate\Validation\ValidationException;
 
 class AdvancedNoteController extends Controller
 {
+    public function index(Request $request)
+    {
+        return DB::table('notes')->leftJoin('note_passwords', 'note_passwords.note_id', '=', 'notes.id')
+            ->where('notes.user_id', $request->user()->id)->whereNull('notes.deleted_at')
+            ->select('notes.id', 'note_passwords.note_id as locked')
+            ->selectRaw('CASE WHEN note_passwords.note_id IS NULL THEN notes.title ELSE NULL END AS title')
+            ->orderByDesc('notes.updated_at')->get();
+    }
+
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'content' => ['nullable', 'string'],
+        ]);
+        $note = $request->user()->notes()->create($data);
+        return response()->json(['id' => $note->id], 201);
+    }
+
     private function access(Request $request, Note $note, bool $write = false, bool $owner = false): void
     {
         $isOwner = (int) $note->user_id === (int) $request->user()->id;
@@ -19,7 +38,9 @@ class AdvancedNoteController extends Controller
         abort_unless($permission && (! $owner || $isOwner) && (! $write || $permission === 'edit'), 403);
 
         $hash = DB::table('note_passwords')->where('note_id', $note->id)->value('password_hash');
-        if ($hash && ! Hash::check((string) $request->header('X-Note-Password', ''), $hash)) {
+        $encodedPassword = $request->header('X-Note-Password-Encoded');
+        $password = $encodedPassword === null ? (string) $request->header('X-Note-Password', '') : rawurldecode($encodedPassword);
+        if ($hash && ! Hash::check($password, $hash)) {
             throw ValidationException::withMessages(['note_password' => 'Mật khẩu ghi chú không đúng.']);
         }
     }
@@ -33,6 +54,7 @@ class AdvancedNoteController extends Controller
             ->where('note_shares.user_id', $request->user()->id)->whereNull('notes.deleted_at')
             ->select('notes.id', 'note_shares.permission', 'note_shares.created_at as shared_at',
                 'users.name as owner_name', 'users.email as owner_email', 'note_passwords.note_id as locked')
+            ->selectRaw('CASE WHEN note_passwords.note_id IS NULL THEN notes.title ELSE NULL END AS title')
             ->orderByDesc('note_shares.created_at')->get();
     }
 
