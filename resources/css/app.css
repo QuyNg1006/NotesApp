@@ -443,6 +443,41 @@ a {
     border-color: var(--border-color);
 }
 
+/* Personal notes in the advanced workspace */
+.my-notes-card {
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+}
+
+.my-notes-card .card-body { padding: 20px; }
+.my-notes-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.my-notes-header h2 { margin: 0 0 4px; font-size: 16px; font-weight: 700; }
+.my-notes-header p { margin: 0; color: var(--text-muted); font-size: 12px; }
+.my-notes-count { min-width: 27px; padding: 4px 8px; border-radius: 8px; background: #f0efff; color: var(--primary); font-size: 11px; font-weight: 700; text-align: center; }
+.my-notes-list { display: grid; gap: 7px; }
+.my-note-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    padding: 11px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: #f8f8fc;
+    color: var(--text-main);
+    text-align: left;
+    transition: background .2s ease, border-color .2s ease;
+}
+.my-note-item:hover, .my-note-item.is-active { border-color: #dedbff; background: #f1f0ff; }
+.my-note-item:focus-visible { outline: 3px solid #aaa3f0; outline-offset: 2px; }
+.my-note-icon { display: grid; flex: 0 0 36px; width: 36px; height: 36px; place-items: center; border-radius: 9px; background: #eae8ff; color: var(--primary); font-size: 17px; }
+.my-note-info { display: grid; flex: 1; min-width: 0; gap: 3px; }
+.my-note-title { overflow: hidden; font-size: 13px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.my-note-detail { color: var(--text-muted); font-size: 11px; }
+.my-note-arrow { color: #aaa9bd; font-size: 21px; line-height: 1; }
+.my-note-item.is-active .my-note-arrow { color: var(--primary); }
+.my-notes-empty { margin: 0; padding: 20px 14px; border: 1px dashed #dedee9; border-radius: 10px; color: var(--text-muted); font-size: 12px; line-height: 1.5; text-align: center; }
+
 .view-btn {
     border: 1px solid var(--border-color);
 }
