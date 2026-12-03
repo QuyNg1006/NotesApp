@@ -3,7 +3,7 @@
 @section('title', 'Advanced notes')
 
 @section('content')
-<div class="dashboard-container" id="advanced-notes" data-api="{{ url('/advanced-notes') }}">
+<div class="dashboard-container" id="advanced-notes" data-api="{{ url('/advanced-notes') }}" data-notes-api="{{ url('/api/notes') }}">
     <div class="dashboard-heading">
         <div>
             <div class="page-eyebrow">YOUR WORKSPACE</div>

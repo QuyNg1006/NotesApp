@@ -16,7 +16,9 @@ class NoteAccessService
             ->where('user_id', $request->user()->id)->value('permission');
         abort_unless(in_array($permission, ['read', 'edit'], true) && (! $owner || $isOwner) && (! $write || $permission === 'edit'), 403);
         $hash = DB::table('note_passwords')->where('note_id', $note->id)->value('password_hash');
-        if ($hash && ! Hash::check((string) $request->header('X-Note-Password', ''), $hash)) {
+        $encodedPassword = $request->header('X-Note-Password-Encoded');
+        $password = $encodedPassword === null ? (string) $request->header('X-Note-Password', '') : rawurldecode($encodedPassword);
+        if ($hash && ! Hash::check($password, $hash)) {
             throw ValidationException::withMessages(['note_password' => 'Mật khẩu ghi chú không đúng.']);
         }
     }

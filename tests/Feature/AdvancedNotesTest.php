@@ -48,3 +48,35 @@ test('sharing rejects unknown users and non owners', function () {
     $this->actingAs($this->owner)->putJson($url, ['emails' => ['missing@example.test'], 'permission' => 'read'])->assertUnprocessable();
     $this->actingAs($this->stranger)->putJson($url, ['emails' => [$this->reader->email], 'permission' => 'edit'])->assertForbidden();
 });
+
+test('advanced workspace and dashboard use the same notes and security rules', function () {
+    $this->withoutVite();
+    $this->actingAs($this->owner)->get('/advanced-notes/workspace')->assertOk()
+        ->assertSee('Advanced &amp; shared notes', false)->assertSee('My notes');
+    $this->get('/')->assertOk()->assertSee('/advanced-notes/workspace', false);
+
+    $id = $this->postJson('/api/notes', ['title' => 'Dashboard note', 'content' => 'Original'])->assertCreated()->json('id');
+    $this->getJson('/api/notes/'.$id)->assertOk()->assertJsonPath('revision', 0);
+    $this->patchJson('/api/notes/'.$id, ['title' => 'Edited', 'base_revision' => 0])->assertOk()->assertJsonPath('revision', 1);
+    $this->patchJson('/api/notes/'.$id, ['title' => 'Stale', 'base_revision' => 0])->assertConflict();
+
+    $password = 'mật-khẩu-123';
+    $this->putJson('/advanced-notes/'.$id.'/password', ['password' => $password, 'password_confirmation' => $password])->assertNoContent();
+    $this->withHeader('X-Note-Password-Encoded', rawurlencode($password))
+        ->putJson('/advanced-notes/'.$id.'/shares', ['emails' => [$this->reader->email], 'permission' => 'read'])->assertNoContent();
+    $this->getJson('/api/notes/'.$id)->assertOk()->assertJsonPath('title', 'Edited');
+    $this->actingAs($this->reader)->getJson('/advanced-notes/shared')->assertOk()->assertDontSee('Edited');
+    $this->getJson('/api/notes/'.$id)->assertOk();
+    $this->patchJson('/api/notes/'.$id, ['content' => 'Forbidden'])->assertForbidden();
+});
+
+test('shared note titles are visible only when the note is unlocked', function () {
+    $this->actingAs($this->owner)->putJson('/advanced-notes/'.$this->note->id.'/shares', [
+        'emails' => [$this->reader->email], 'permission' => 'read',
+    ])->assertNoContent();
+    $this->actingAs($this->reader)->getJson('/advanced-notes/shared')->assertOk()->assertJsonPath('0.title', 'Private title');
+    $this->actingAs($this->owner)->putJson('/advanced-notes/'.$this->note->id.'/password', [
+        'password' => 'password-one', 'password_confirmation' => 'password-one',
+    ])->assertNoContent();
+    $this->actingAs($this->reader)->getJson('/advanced-notes/shared')->assertOk()->assertJsonPath('0.title', null);
+});

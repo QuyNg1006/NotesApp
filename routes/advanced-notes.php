@@ -5,6 +5,7 @@ use App\Http\Controllers\AdvancedNoteController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', \App\Http\Middleware\EnsureNotesUser::class, 'throttle:30,1'])->prefix('advanced-notes')->group(function () {
+    Route::view('/workspace', 'advanced-notes')->name('advanced-notes.workspace');
     Route::get('/shared', [AdvancedNoteController::class, 'shared']);
     Route::get('/{note}', [AdvancedNoteController::class, 'show']);
     Route::patch('/{note}', [AdvancedNoteController::class, 'update']);

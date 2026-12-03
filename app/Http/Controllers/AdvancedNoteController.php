@@ -25,6 +25,7 @@ class AdvancedNoteController extends Controller
             ->where('note_shares.user_id', $request->user()->id)->whereNull('notes.deleted_at')
             ->select('notes.id', 'note_shares.permission', 'note_shares.created_at as shared_at',
                 'users.name as owner_name', 'users.email as owner_email', 'note_passwords.note_id as locked')
+            ->selectRaw('CASE WHEN note_passwords.note_id IS NULL THEN notes.title ELSE NULL END AS title')
             ->orderByDesc('note_shares.created_at')->get();
     }
 
