@@ -5,6 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <meta name="notes-user" content="{{ auth()->id() }}">
+    <link rel="manifest" href="/manifest.webmanifest">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>@yield('title', 'Dashboard') - NotesApp</title>
@@ -198,6 +200,9 @@
 
             <!-- Page Content -->
             <main class="page-content">
+                @if (!auth()->user()->hasVerifiedEmail())
+                    <div class="alert alert-warning">Your account is unverified. Check your email to activate it. <form method="POST" action="{{ route('verification.send') }}" class="d-inline">@csrf <button class="btn btn-sm btn-outline-dark">Resend email</button></form></div>
+                @endif
                 @yield('content')
             </main>
 
@@ -218,6 +223,7 @@
 
     </div>
 
+    <script type="module" src="/hung-notes.js"></script>
     @stack('scripts')
 
 </body>

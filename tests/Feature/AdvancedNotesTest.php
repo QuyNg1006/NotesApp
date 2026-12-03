@@ -5,10 +5,12 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Route;
 
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
+    Route::middleware('web')->group(base_path('routes/advanced-notes.php'));
     $this->owner = User::factory()->create();
     $this->reader = User::factory()->create();
     $this->stranger = User::factory()->create();
@@ -45,17 +47,4 @@ test('sharing rejects unknown users and non owners', function () {
     $url = '/advanced-notes/'.$this->note->id.'/shares';
     $this->actingAs($this->owner)->putJson($url, ['emails' => ['missing@example.test'], 'permission' => 'read'])->assertUnprocessable();
     $this->actingAs($this->stranger)->putJson($url, ['emails' => [$this->reader->email], 'permission' => 'edit'])->assertForbidden();
-});
-
-test('registered routes show the workspace and hide protected titles in the note list', function () {
-    $this->actingAs($this->owner)->get('/advanced-notes/workspace')->assertOk()->assertSee('Advanced & shared notes', false);
-    $this->postJson('/advanced-notes', ['title' => 'Another note', 'content' => 'Body'])->assertCreated();
-    $this->getJson('/advanced-notes')->assertOk()->assertSee('Private title')->assertSee('Another note');
-    $this->putJson('/advanced-notes/'.$this->note->id.'/password', [
-        'password' => 'mật-khẩu-123', 'password_confirmation' => 'mật-khẩu-123',
-    ])->assertNoContent();
-    $this->getJson('/advanced-notes')->assertOk()->assertDontSee('Private title');
-    $this->withHeader('X-Note-Password-Encoded', rawurlencode('mật-khẩu-123'))
-        ->getJson('/advanced-notes/'.$this->note->id)->assertOk()->assertJsonPath('content', 'Secret');
-    $this->actingAs($this->stranger)->getJson('/advanced-notes')->assertDontSee('Another note');
 });

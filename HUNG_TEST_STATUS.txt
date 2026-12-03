@@ -1,0 +1,3 @@
+Bản backend trước: người dùng xác nhận 12 test passed, đăng nhập thành công.
+Bản mới: kiểm tra cú pháp PHP 52 file (xem HUNG_PHP_LINT.txt); node --check public/hung-notes.js và public/sw.js; manifest JSON parse; đối chiếu ID Dashboard/Offline shell.
+Runtime Laravel/MySQL: chưa chạy (thiếu Composer và PHP extensions). Vite build: chưa chạy (npm ci --offline báo ENOTCACHED, thiếu dependencies). Test trình duyệt/PWA: chưa chạy. 4 test PHP mới, kỳ vọng toàn suite 16 test, chưa xác nhận pass.
