@@ -50,6 +50,41 @@
     function renderList(id, items, owner) {
         const list = el(id);
         list.replaceChildren();
+        if (owner) {
+            el('owned-count').textContent = items.length;
+            if (!items.length) {
+                const empty = document.createElement('p');
+                empty.className = 'my-notes-empty';
+                empty.textContent = 'No notes yet. Create one above to get started.';
+                list.append(empty);
+                return;
+            }
+            items.forEach(item => {
+                const button = makeButton('', () => choose(item, true), 'my-note-item');
+                button.dataset.noteId = item.id;
+                const icon = document.createElement('span');
+                icon.className = 'my-note-icon';
+                icon.setAttribute('aria-hidden', 'true');
+                icon.textContent = item.locked ? '🔒' : '▤';
+                const info = document.createElement('span');
+                info.className = 'my-note-info';
+                const title = document.createElement('span');
+                title.className = 'my-note-title';
+                title.textContent = item.title || `Note #${item.id}`;
+                const detail = document.createElement('span');
+                detail.className = 'my-note-detail';
+                detail.textContent = item.locked ? 'Password protected' : 'Personal note';
+                const arrow = document.createElement('span');
+                arrow.className = 'my-note-arrow';
+                arrow.setAttribute('aria-hidden', 'true');
+                arrow.textContent = '›';
+                info.append(title, detail);
+                button.append(icon, info, arrow);
+                list.append(button);
+            });
+            updateOwnedSelection();
+            return;
+        }
         if (!items.length) { list.textContent = 'No notes yet.'; return; }
         items.forEach(item => {
             const row = document.createElement('div');
@@ -67,6 +102,14 @@
         });
     }
 
+    function updateOwnedSelection() {
+        el('owned-list').querySelectorAll('.my-note-item').forEach(button => {
+            const active = selected && selected.owner && String(selected.id) === button.dataset.noteId;
+            button.classList.toggle('is-active', Boolean(active));
+            button.setAttribute('aria-pressed', String(Boolean(active)));
+        });
+    }
+
     async function refreshLists() {
         const [owned, shared] = await Promise.all([request(), request('/shared')]);
         renderList('owned-list', owned, true);
@@ -75,6 +118,7 @@
 
     async function choose(item, owner) {
         selected = { ...item, owner };
+        updateOwnedSelection();
         password = '';
         el('current-password').value = '';
         el('password-form').reset();

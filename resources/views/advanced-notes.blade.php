@@ -25,9 +25,15 @@
                     <button class="btn btn-primary" type="submit">Create note</button>
                 </form>
             </div></section>
-            <section class="card shadow-sm mb-3"><div class="card-body">
-                <h2 class="h5">My notes</h2>
-                <div id="owned-list" class="list-group list-group-flush"></div>
+            <section class="card shadow-sm mb-3 my-notes-card" aria-labelledby="my-notes-heading"><div class="card-body">
+                <div class="my-notes-header">
+                    <div>
+                        <h2 id="my-notes-heading">My notes</h2>
+                        <p>Your personal collection</p>
+                    </div>
+                    <span id="owned-count" class="my-notes-count" aria-label="Number of notes">0</span>
+                </div>
+                <div id="owned-list" class="my-notes-list" aria-live="polite"><p class="my-notes-empty">Loading your notes...</p></div>
             </div></section>
             <section class="card shadow-sm"><div class="card-body">
                 <h2 class="h5">Shared with me</h2>
@@ -84,5 +90,5 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/advanced-notes.js') }}" defer></script>
+<script src="{{ asset('js/advanced-notes.js') }}?v={{ filemtime(public_path('js/advanced-notes.js')) }}" defer></script>
 @endpush
