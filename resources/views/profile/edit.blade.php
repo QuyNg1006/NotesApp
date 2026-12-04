@@ -185,6 +185,44 @@
         </div>
     </div>
 
+    <div class="card border-0 shadow-sm mt-4" style="max-width: 750px;" id="change-password">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-3">Change Password</h5>
+            <form method="POST" action="{{ route('profile.password.update') }}">
+                @csrf
+                @method('PATCH')
+                @foreach (['current_password' => 'Current password', 'password' => 'New password', 'password_confirmation' => 'Confirm new password'] as $field => $label)
+                    <div class="mb-3">
+                        <label for="{{ $field }}" class="form-label fw-semibold">{{ $label }}</label>
+                        <input type="password" class="form-control" id="{{ $field }}" name="{{ $field }}" autocomplete="{{ $field === 'current_password' ? 'current-password' : 'new-password' }}" @if ($field !== 'current_password') minlength="8" @endif required>
+                    </div>
+                @endforeach
+                <button class="btn btn-primary" type="submit">Change password</button>
+            </form>
+        </div>
+    </div>
+    <div class="card border-0 shadow-sm mt-4" style="max-width: 750px;" id="preferences">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-3">User Preferences</h5>
+            <p class="text-muted">Your choices apply to your notes and workspace on every device after signing in.</p>
+            <form method="POST" action="{{ route('profile.preferences.update') }}">
+                @csrf
+                @method('PATCH')
+                @foreach (['note_font_size' => ['Note font size', ['small'=>'Small', 'medium'=>'Medium', 'large'=>'Large']], 'note_color' => ['Note color', ['default'=>'Default', 'yellow'=>'Yellow', 'blue'=>'Blue', 'green'=>'Green', 'pink'=>'Pink']], 'theme' => ['Theme', ['light'=>'Light', 'dark'=>'Dark']]] as $field => [$label, $options])
+                    <div class="mb-3">
+                        <label for="{{ $field }}" class="form-label fw-semibold">{{ $label }}</label>
+                        <select name="{{ $field }}" id="{{ $field }}" class="form-select" required>
+                            @foreach ($options as $value => $caption)
+                                <option value="{{ $value }}" @selected(old($field, $user->$field) === $value)>{{ $caption }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                @endforeach
+                <button class="btn btn-primary" type="submit">Apply preferences</button>
+            </form>
+        </div>
+    </div>
+
 </div>
 @endsection
 

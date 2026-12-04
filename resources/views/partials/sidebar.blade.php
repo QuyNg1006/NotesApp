@@ -7,94 +7,14 @@
         <span>Notes<span class="brand-highlight">App</span></span>
     </a>
 
-    <!-- Workspace -->
     <div class="sidebar-section">
-
         <div class="sidebar-heading">WORKSPACE</div>
-
-        <a href="{{ route('dashboard') }}" class="sidebar-link active">
-            <span class="sidebar-link-icon">▤</span>
-            <span>All Notes</span>
-            <span class="sidebar-count">0</span>
-        </a>
-
-        <a href="#" class="sidebar-link">
-            <span class="sidebar-link-icon">☆</span>
-            <span>Favorites</span>
-        </a>
-
-        <a href="#" class="sidebar-link">
-            <span class="sidebar-link-icon">♧</span>
-            <span>Shared with me</span>
-        </a>
-
-        <a href="#" class="sidebar-link">
-            <span class="sidebar-link-icon">▣</span>
-            <span>Archived</span>
-        </a>
-
-        <a href="#" class="sidebar-link">
-            <span class="sidebar-link-icon">⌫</span>
-            <span>Trash</span>
-        </a>
-
+        <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') && request('view') !== 'shared' ? 'active' : '' }}" data-note-filter="all"><span class="sidebar-link-icon">▤</span>All Notes</a>
+        <a href="{{ route('dashboard', ['view'=>'shared']) }}" class="sidebar-link" data-note-filter="shared"><span class="sidebar-link-icon">♧</span>Shared with me</a>
     </div>
-
-    <!-- Tags -->
     <div class="sidebar-section">
-
-        <div class="sidebar-heading d-flex justify-content-between align-items-center">
-            <span>MY TAGS</span>
-            <button class="tag-add-btn" type="button" title="Add tag">+</button>
-        </div>
-
-        <a href="#" class="sidebar-link">
-            <span class="tag-dot tag-blue"></span>
-            <span>Personal</span>
-        </a>
-
-        <a href="#" class="sidebar-link">
-            <span class="tag-dot tag-green"></span>
-            <span>Work</span>
-        </a>
-
-        <a href="#" class="sidebar-link">
-            <span class="tag-dot tag-orange"></span>
-            <span>Ideas</span>
-        </a>
-
+        <div class="sidebar-heading d-flex justify-content-between align-items-center"><span>MY LABELS</span><button class="tag-add-btn" type="button" data-manage-labels aria-label="Manage labels">+</button></div>
+        <div data-label-list></div>
     </div>
-
-    <!-- Bottom -->
-    <div class="sidebar-bottom">
-
-        <a href="#" class="sidebar-link">
-            <span class="sidebar-link-icon">⚙</span>
-            <span>Settings</span>
-        </a>
-
-        <div class="sidebar-storage">
-
-            <div class="storage-label">
-                <span>Storage</span>
-                <span>0%</span>
-            </div>
-
-            <div
-                class="progress"
-                role="progressbar"
-                aria-label="Storage usage"
-                aria-valuenow="0"
-                aria-valuemin="0"
-                aria-valuemax="100"
-            >
-                <div class="progress-bar" style="width: 0%"></div>
-            </div>
-
-            <small>0 MB of 100 MB used</small>
-
-        </div>
-
-    </div>
-
+    <div class="sidebar-bottom"><a href="{{ route('profile.edit') }}" class="sidebar-link"><span class="sidebar-link-icon">⚙</span>Settings</a></div>
 </div>

@@ -8,6 +8,18 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-light">
+<script>
+    try {
+        const old = sessionStorage.getItem('notes-user');
+        if (old) {
+            sessionStorage.removeItem('notes-user');
+            localStorage.setItem('notes-logout', old + ':' + Date.now());
+            const request = indexedDB.open('notesapp-hung', 1);
+            request.onupgradeneeded = () => request.result.createObjectStore('workspaces');
+            request.onsuccess = () => { const db = request.result; const tx = db.transaction('workspaces', 'readwrite'); tx.objectStore('workspaces').delete(old); tx.oncomplete = () => db.close(); };
+        }
+    } catch (_) {}
+</script>
 <div class="container py-5">
     <div class="card shadow-sm border-0 mx-auto" style="max-width: 450px">
         <div class="card-body p-4">

@@ -1,14 +1,20 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="{{ auth()->user()->theme ?? 'light' }}" data-note-font="{{ auth()->user()->note_font_size ?? 'medium' }}" data-note-color="{{ auth()->user()->note_color ?? 'default' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <meta name="notes-user" content="{{ auth()->id() }}">
+    <link rel="manifest" href="/manifest.webmanifest">
+    @if(config('broadcasting.default') === 'reverb')
+    <meta name="notes-reverb" content="{{ json_encode(config('broadcasting.connections.reverb.options') + ['key'=>config('broadcasting.connections.reverb.key'),'sameOrigin'=>config('broadcasting.browser_same_origin')]) }}">
+    @endif
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>@yield('title', 'Dashboard') - NotesApp</title>
 
+    <script src="{{ asset('quy-preferences.js') }}" defer></script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
@@ -198,6 +204,9 @@
 
             <!-- Page Content -->
             <main class="page-content">
+                @if (!auth()->user()->hasVerifiedEmail())
+                    <div class="alert alert-warning">Your account is unverified. Check your email to activate it. <form method="POST" action="{{ route('verification.send') }}" class="d-inline">@csrf <button class="btn btn-sm btn-outline-dark">Resend email</button></form></div>
+                @endif
                 @yield('content')
             </main>
 
@@ -218,6 +227,7 @@
 
     </div>
 
+    <script type="module" src="/hung-notes.js"></script>
     @stack('scripts')
 
 </body>

@@ -25,3 +25,29 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+/.env.docker
+# Environment and secrets
+.env
+.env.*
+!.env.example
+!.env.docker.example
+
+# Local archives and databases
+*.zip
+*.sqlite
+*.sqlite3
+*.log
+
+# Dependencies and generated files
+/vendor/
+/node_modules/
+/public/build/
+/public/storage
+/public/hot
+/.phpunit.cache/
+/.phpunit.result.cache
+
+# Operating system files
+.DS_Store
+Thumbs.db

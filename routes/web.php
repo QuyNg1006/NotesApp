@@ -99,7 +99,6 @@ Route::middleware('auth')->group(function () {
 
     // Dashboard
     Route::view('/', 'dashboard')
-        ->middleware('verified')
         ->name('dashboard');
 
 
@@ -108,30 +107,31 @@ Route::middleware('auth')->group(function () {
         ProfileController::class,
         'edit'
     ])
-        ->middleware('verified')
         ->name('profile.edit');
 
     Route::patch('/profile', [
         ProfileController::class,
         'update'
     ])
-        ->middleware('verified')
         ->name('profile.update');
 
+
+    Route::patch('/profile/password', [ProfileController::class, 'updatePassword'])
+        ->middleware('throttle:6,1')->name('profile.password.update');
+    Route::patch('/profile/preferences', [ProfileController::class, 'updatePreferences'])
+        ->name('profile.preferences.update');
 
     // Avatar Management
     Route::post('/profile/avatar', [
         ProfileController::class,
         'updateAvatar'
     ])
-        ->middleware('verified')
         ->name('profile.avatar.update');
 
     Route::delete('/profile/avatar', [
         ProfileController::class,
         'deleteAvatar'
     ])
-        ->middleware('verified')
         ->name('profile.avatar.delete');
 
 
@@ -142,3 +142,6 @@ Route::middleware('auth')->group(function () {
     ])->name('logout');
 
 });
+
+require __DIR__.'/notes.php';
+require __DIR__.'/advanced-notes.php';

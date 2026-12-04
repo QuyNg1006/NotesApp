@@ -19,6 +19,8 @@ class Note extends Model
         'is_favorite',
         'is_pinned',
         'is_archived',
+        'pinned_at',
+        'client_id',
     ];
 
     protected function casts(): array
@@ -27,6 +29,8 @@ class Note extends Model
             'is_favorite' => 'boolean',
             'is_pinned' => 'boolean',
             'is_archived' => 'boolean',
+            'pinned_at' => 'datetime',
+            'revision' => 'integer',
         ];
     }
 
