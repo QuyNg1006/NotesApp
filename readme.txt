@@ -1,116 +1,344 @@
 NOTESAPP – WEB PROGRAMMING FINAL PROJECT (503073)
+INSTALLATION AND RUNNING GUIDE
+================================================
 
-QUICK START GUIDE
+NotesApp is a web-based note management application with authentication,
+note CRUD, labels, images, password protection, sharing, real-time
+collaboration, and offline synchronization.
 
-1. REQUIREMENTS
+Repository: https://github.com/QuyNg1006/NotesApp
+Deployment: Docker Compose (local)
+Default application URL: http://127.0.0.1:8080
 
-- Docker Desktop with Docker Compose V2.
-- Internet connection for the first Docker build.
+1. SYSTEM REQUIREMENTS
+----------------------
+- Docker Desktop with Docker Compose V2 (Windows/macOS), or Docker Engine
+  with the Compose plugin (Linux).
+- Internet connection for the initial build.
 - Modern web browser.
+- Git is optional if using the submitted ZIP archive.
+- OpenSSL is needed for the manual macOS/Linux configuration below.
 
-No separate PHP, MySQL, Composer, Node.js, or XAMPP installation is required.
+Docker Desktop download:
+https://www.docker.com/products/docker-desktop/
 
-2. PREPARATION
+No separate installation of PHP, Composer, MySQL, Node.js, npm or XAMPP
+is required. Docker installs the required dependencies automatically.
 
-Extract the submitted ZIP archive.
+2. PREPARE THE SOURCE CODE
+--------------------------
+Extract the submitted ZIP archive. Open a terminal in the project
+directory containing these files:
 
-Open a terminal in the directory containing Dockerfile, compose.yaml, and artisan.
+  Dockerfile
+  compose.yaml
+  artisan
+  .env.docker.example
+  setup-docker.ps1
+  test-docker.ps1
 
-Start Docker Desktop.
+Alternatively, download the final source from GitHub:
 
-3. CREATE ENVIRONMENT CONFIGURATION
+  git clone https://github.com/QuyNg1006/NotesApp.git
+  cd NotesApp
 
-Windows PowerShell:
+Use the final Docker submission branch if it is not already in main.
 
-powershell -NoProfile -ExecutionPolicy Bypass -File .\setup-docker.ps1
+Start Docker Desktop and wait until the Docker Engine is running.
+Verify Docker using:
 
-macOS/Linux:
+  docker --version
+  docker compose version
+  docker info
 
-Copy .env.docker.example to .env.docker and generate the application key, database passwords, and Reverb secrets.
+Run ALL subsequent commands from the project directory.
 
-See Section 7 of README.md for detailed instructions.
+3. CREATE THE ENVIRONMENT FILE
+------------------------------
 
-4. BUILD AND START
+A. Windows (PowerShell)
 
-docker compose --env-file .env.docker up -d --build
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\setup-docker.ps1
 
-The first build requires Internet access and may take several minutes or longer.
+This creates .env.docker and generates the Laravel application key,
+database passwords and Reverb credentials. An existing .env.docker is
+preserved. Do not manually copy an old non-Docker .env into this file.
 
-5. CHECK CONTAINERS
+B. macOS / Linux (Terminal)
 
-docker compose --env-file .env.docker ps
+  cp -n .env.docker.example .env.docker
 
-Services: db, app, reverb, web.
+For a new installation, generate the Laravel application key:
+
+  openssl rand -base64 32
+
+Open .env.docker in a text editor and set APP_KEY to base64: followed
+immediately by the generated value.
+
+Generate a separate random secret for each of the following four fields
+by running this command four times:
+
+  openssl rand -hex 32
+
+  DB_PASSWORD=
+  MYSQL_ROOT_PASSWORD=
+  REVERB_APP_KEY=
+  REVERB_APP_SECRET=
+
+Paste one different generated value after each equals sign.
+Save the file. Do not regenerate existing credentials on a working
+installation, especially if the database already contains data.
+
+C. Verify the default Docker settings
+
+  APP_ENV=local
+  APP_DEBUG=false
+  APP_URL=http://127.0.0.1:8080
+  WEB_PORT=8080
+  DB_CONNECTION=mysql
+  DB_HOST=db
+  DB_PORT=3306
+  DB_DATABASE=notes_app
+  DB_USERNAME=notes_app
+  BROADCAST_CONNECTION=reverb
+  REVERB_HOST=reverb
+  REVERB_PORT=8081
+  REVERB_SCHEME=http
+  REVERB_BROWSER_SAME_ORIGIN=true
+
+Keep the other settings from the template. Do not leave generated
+secrets empty or replace DB_HOST with localhost.
+
+4. BUILD AND START THE APPLICATION
+----------------------------------
+
+  docker compose --env-file .env.docker config --quiet
+
+If this command succeeds, build and start the services:
+
+  docker compose --env-file .env.docker up -d --build
+
+The first build may take several minutes or longer. Docker downloads
+images, installs dependencies, builds frontend assets, initializes
+MySQL, runs migrations and starts Laravel, Reverb and Nginx.
+
+Wait for this command to complete before proceeding.
+
+5. CHECK CONTAINER STATUS
+-------------------------
+
+  docker compose --env-file .env.docker ps
+
+Expected services:
+  db      - Up (healthy)
+  app     - Up (healthy)
+  reverb  - Up (healthy)
+  web     - Up
+
+If services are still starting, wait and run the command again.
 
 6. CREATE DEMO ACCOUNTS
+----------------------
 
-docker compose --env-file .env.docker exec app php artisan db:seed --class=DockerDemoSeeder
+  docker compose --env-file .env.docker exec app php artisan db:seed --class=DockerDemoSeeder
 
-7. OPEN THE APPLICATION
+This creates the demonstration accounts. The Docker database is
+independent of any local MySQL installation. Demo notes can be created
+through the web interface.
 
-http://127.0.0.1:8080
+7. OPEN THE WEBSITE AND LOG IN
+-----------------------------
+Open the following address in your browser:
 
-8. DEMO ACCOUNTS
+  http://127.0.0.1:8080
 
-User A:
-Email: test@example.com
-Password: Test123456
+Demo accounts:
 
-User B:
-Email: userb@example.com
-Password: Test123456
+  User A (owner)
+  Email: test@example.com
+  Password: Test123456
 
-User C:
-Email: userc@example.com
-Password: Test123456
+  User B (recipient)
+  Email: userb@example.com
+  Password: Test123456
 
-9. EMAIL CONFIGURATION
+  User C (additional test user)
+  Email: userc@example.com
+  Password: Test123456
 
-The default mail mode is log.
+Use a normal browser window and an incognito window to test two accounts
+simultaneously. These accounts are for local demonstration only.
 
-To enable actual email delivery, configure Gmail SMTP credentials in .env.docker.
+The website can run without configuring Gmail SMTP.
 
-See Section 8 of README.md.
+8. OPTIONAL: ENABLE REAL EMAIL DELIVERY
+--------------------------------------
+By default MAIL_MAILER=log. Outgoing email is written to Laravel logs
+rather than delivered to a real inbox. To test actual email verification
+and password recovery, configure Gmail SMTP in .env.docker:
 
-10. AUTOMATED TESTING
+  MAIL_MAILER=smtp
+  MAIL_SCHEME=smtp
+  MAIL_HOST=smtp.gmail.com
+  MAIL_PORT=587
+  MAIL_USERNAME=your_email@gmail.com
+  MAIL_PASSWORD=your_google_app_password
+  MAIL_FROM_ADDRESS=your_email@gmail.com
+  MAIL_FROM_NAME=NotesApp
 
-Windows:
+Enable Google two-step verification and generate an App Password if
+supported by the sender account. Replace the placeholders with your
+own credentials. Enter the App Password without spaces, not your normal
+Gmail password. MAIL_USERNAME and MAIL_FROM_ADDRESS should match.
 
-powershell -NoProfile -ExecutionPolicy Bypass -File .\test-docker.ps1
+After saving .env.docker, apply the changes:
 
-macOS/Linux:
+  docker compose --env-file .env.docker up -d
+  docker compose --env-file .env.docker exec app php artisan config:clear
 
-See Section 12 of README.md.
+Send a test email (replace the recipient address with a real address):
 
-Final reported test result: 28 passed.
+  docker compose --env-file .env.docker exec app php artisan notes:mail-test your_email@gmail.com
 
-11. STOP THE APPLICATION
+Check the recipient inbox and spam folder. If SMTP is unavailable, keep
+MAIL_MAILER=log and use the demo accounts for the other features.
 
-docker compose --env-file .env.docker down
+Never commit .env.docker, .env or real credentials to GitHub.
 
-Do not add -v because it deletes stored application data.
+9. AUTOMATED TESTING (OPTIONAL)
+------------------------------
+Windows PowerShell:
 
-12. START AGAIN
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\test-docker.ps1
 
-docker compose --env-file .env.docker up -d
+macOS/Linux (run as one line):
 
-13. ADDITIONAL INFORMATION
+  docker compose --env-file .env.docker exec -e APP_ENV=testing -e DB_CONNECTION=sqlite -e DB_DATABASE=:memory: -e DB_URL= -e SESSION_DRIVER=array -e CACHE_STORE=array -e MAIL_MAILER=array -e BROADCAST_CONNECTION=null -e QUEUE_CONNECTION=sync app php vendor/bin/pest
 
-See README.md for:
+The tests use an isolated SQLite in-memory database and do not use the
+main MySQL database.
 
-- Full installation instructions.
-- Docker architecture.
-- SMTP configuration.
-- Manual testing.
-- Real-time collaboration.
-- Offline synchronization.
-- Security restrictions.
-- Troubleshooting.
-- Team contributions.
+Final reported result on Windows: 28 passed.
+  Unit ExampleTest: 1
+  Feature ExampleTest: 1
+  AdvancedNotesTest: 5
+  HungNotesTest: 12
+  QuyAccountTest: 7
+  TaiRealtimeTest: 2
 
-GitHub repository:
-https://github.com/QuyNg1006/NotesApp
+10. QUICK MANUAL DEMONSTRATION
+----------------------------
+- Account: login, profile, avatar, preferences and password change;
+  register, verify email and recover password with SMTP configured.
+- Notes: create, edit, autosave, delete, attach images, pin, search,
+  manage labels and filter by labels.
+- Advanced notes: enable/change/disable note passwords and test access.
+- Sharing: share a note from User A to User B; verify Read and Edit
+  permissions. Change or revoke permissions.
+- Real-time: open the shared note in both browser sessions, grant Edit
+  permission, then edit as User B. User A should receive the update
+  without a manual page reload.
+- Offline: load the application online first. Open Chrome DevTools >
+  Network > Offline. Create or edit an unlocked note owned by User A.
+  Verify Pending Sync, restore No throttling, and check synchronization.
+  Use Application > IndexedDB and Service Workers to inspect storage.
 
-Deployment method: Docker Compose (local).
+Offline restrictions:
+  Received shared notes and password-protected notes require a network
+  connection. Owners can edit their own unlocked notes offline.
+  Image uploads, label/pin operations and sharing changes require
+  an online connection. Revision checks protect against stale updates.
+  Use DevTools Offline mode rather than merely disconnecting Wi-Fi
+  because the application runs on localhost.
 
-Public hosting is not required to run this submitted version.
+11. STOP, RESTART AND REBUILD
+----------------------------
+Stop and remove containers while retaining stored data:
+
+  docker compose --env-file .env.docker down
+
+Start again:
+
+  docker compose --env-file .env.docker up -d
+
+Rebuild after source code changes:
+
+  docker compose --env-file .env.docker up -d --build
+
+Temporarily stop and resume existing containers:
+
+  docker compose --env-file .env.docker stop
+  docker compose --env-file .env.docker start
+
+WARNING: Do not add -v to the down command. It deletes named volumes
+and can permanently remove database records and uploaded files.
+
+12. TROUBLESHOOTING
+-------------------
+Docker Engine unavailable:
+  Start Docker Desktop and run docker info again.
+
+Missing .env.docker:
+  Return to Section 3. Make sure the terminal is in the project folder.
+
+Website unavailable or containers not running:
+  docker compose --env-file .env.docker ps
+  docker compose --env-file .env.docker logs --tail=100 app reverb web db
+
+Port 8080 already in use:
+  Change WEB_PORT and APP_URL together in .env.docker, for example:
+    WEB_PORT=8082
+    APP_URL=http://127.0.0.1:8082
+  Run docker compose --env-file .env.docker up -d again.
+  Open the new URL in the browser.
+
+Demo login fails:
+  Run the seeder from Section 6 and verify the email/password.
+
+HTTP 419 during automated testing:
+  Use the isolated test commands in Section 9. Do not disable CSRF.
+
+Email not delivered:
+  Verify SMTP credentials, Internet access and the sender address.
+  Apply the environment changes as described in Section 8.
+
+Real-time updates not working:
+  docker compose --env-file .env.docker logs --tail=100 reverb
+  Check REVERB_BROWSER_SAME_ORIGIN=true.
+
+Offline not working:
+  Load the application online first and check Service Worker and
+  IndexedDB in Chrome DevTools.
+
+13. TECHNICAL INFORMATION
+-------------------------
+Backend: PHP 8.4.1+, Laravel 13
+Frontend: Blade, Bootstrap 5, JavaScript, Vite
+Database: MySQL 8.4
+Web server: Nginx, PHP-FPM 8.4
+Frontend build: Node.js 24
+Real-time: Laravel Reverb / WebSocket
+Offline: IndexedDB / Service Worker
+Testing: Pest / PHPUnit
+
+Docker services:
+  db      MySQL
+  app     Laravel and PHP-FPM
+  reverb  WebSocket server
+  web     Nginx and reverse proxy
+
+Persistent volumes:
+  db_data      MySQL records
+  app_storage  Application storage and uploaded files
+
+Team contributions:
+  Quy: Authentication, account management, email and user preferences.
+  Hung: Notes, labels, images, PWA, offline storage and synchronization.
+  Tai: Note password protection, sharing, real-time collaboration
+       and revision conflict detection.
+
+This submission uses reproducible local Docker deployment. Public
+hosting, HTTPS access over the Internet and production uptime monitoring
+are not included. The Docker build and tests were reported successful on
+Windows; macOS/Linux compatibility should be verified on the target
+machine.
